@@ -1,0 +1,5 @@
+symbol,timeframe,bar_count,start_utc,end_utc,calendar_days,target_days,coverage_met,limitation_note
+EURUSD,M5,100000,2025-07-02T20:55:00Z,2026-11-04T12:50:00Z,490,730,NO,"Exness-MT5Trial9 terminal (Build 6295) limits single copy_rates_from_pos calls to 75000 bars. Paginated 2x50000 chunks yields ~100000 bars covering ~16 months only. copy_rates_range returns 1 bar for dates older than available server history. 24-month target unachievable from this terminal. Alternative: Dukascopy tick-data download (https://www.dukascopy.com/swiss/english/marketwatch/historical/), Darwinex FIX feed, or TradingView paid plan CSV export."
+GBPUSD,M5,100000,2025-07-02T15:35:00Z,2026-11-04T12:50:00Z,490,730,NO,"Same Exness trial-terminal constraint. M5 coverage begins July 2025. Alternative acquisition procedures identical to EURUSD above."
+EURUSD,M15,50000,2024-10-30T00:00:00Z,2026-11-04T12:45:00Z,735,730,YES,"Full 24-month M15 dataset acquired. No broker history limit encountered at M15 granularity."
+GBPUSD,M15,50000,2024-10-30T00:00:00Z,2026-11-04T12:45:00Z,735,730,YES,"Full 24-month M15 dataset acquired. No broker history limit encountered at M15 granularity."

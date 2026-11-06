@@ -1,0 +1,35 @@
+{
+  "system_name": "London Breakout Research System",
+  "version": "0.2.0",
+  "timezone": "Europe/London",
+  "sessions": {
+    "asian_start": "00:00",
+    "asian_end": "07:00",
+    "entry_start": "08:00",
+    "entry_end": "10:00",
+    "force_flat_time": "16:00"
+  },
+  "strategy": {
+    "pip_size": 0.0001,
+    "breakout_buffer_pips": 0.5,
+    "retest_tolerance_pips": 2.0,
+    "stop_buffer_pips": 1.0,
+    "min_body_fraction": 0.55,
+    "reward_risk": 2.0,
+    "max_trades_per_day": 1,
+    "max_holding_hours": 8,
+    "atr_period": 14,
+    "min_asian_range_pips": 15.0,
+    "max_asian_range_pips": 60.0
+  },
+  "costs": {
+    "round_trip_cost_pips": 1.2,
+    "commission_per_lot_usd": 6.0,
+    "slippage_pips": 0.2
+  },
+  "split": {
+    "train_pct": 0.60,
+    "validation_pct": 0.20,
+    "test_pct": 0.20
+  }
+}

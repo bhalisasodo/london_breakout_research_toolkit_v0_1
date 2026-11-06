@@ -1,0 +1,7 @@
+symbol,timeframe,raw_file,processed_file,bar_count,start_utc,end_utc,calendar_days,trading_days_est,integrity_status,anomaly_notes
+EURUSD,M15,data/raw/EURUSD_M15_raw.csv,data/processed/EURUSD_M15.csv,50000,2024-10-30T11:15:00Z,2026-11-04T09:30:00Z,735,520,CORRUPTED_TZ,Shifted -2h in winter / -3h in summer by false Europe/Athens conversion in v0.2.0 fetcher
+GBPUSD,M15,data/raw/GBPUSD_M15_raw.csv,data/processed/GBPUSD_M15.csv,50000,2024-10-30T11:15:00Z,2026-11-04T09:30:00Z,735,520,CORRUPTED_TZ,Shifted -2h in winter / -3h in summer by false Europe/Athens conversion in v0.2.0 fetcher
+EURUSD,M5,data/raw/EURUSD_M5_raw.csv,data/processed/EURUSD_M5.csv,50000,2026-03-05T13:15:00Z,2026-11-04T09:35:00Z,244,173,COVERAGE_SHORTFALL,Only 8 months history (not 24 months as documented). Requires 150000 bars for 2 years.
+GBPUSD,M5,data/raw/GBPUSD_M5_raw.csv,data/processed/GBPUSD_M5.csv,50000,2026-03-05T13:15:00Z,2026-11-04T09:35:00Z,244,173,COVERAGE_SHORTFALL,Only 8 months history (not 24 months as documented). Requires 150000 bars for 2 years.
+EURUSD_TRUE_UTC,M15,MT5_IPC,data/processed/EURUSD_M15_true_utc.csv,50000,2024-10-30T13:45:00Z,2026-11-04T12:00:00Z,735,520,VALID,True UTC Unix epoch confirmed against live MT5 tick time and Sunday open
+GBPUSD_TRUE_UTC,M15,MT5_IPC,data/processed/GBPUSD_M15_true_utc.csv,50000,2024-10-30T13:45:00Z,2026-11-04T12:00:00Z,735,520,VALID,True UTC Unix epoch confirmed against live MT5 tick time and Sunday open

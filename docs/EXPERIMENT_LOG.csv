@@ -1,0 +1,1 @@
+experiment_id,version,date_started,symbol,timeframe,parameter_change,reason,train_period,validation_period,test_period,number_of_trades,net_expectancy_R,profit_factor,max_drawdown_R,decision,notes

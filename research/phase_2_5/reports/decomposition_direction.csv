@@ -1,0 +1,5 @@
+direction,cohort,trades,win_rate,gross_exp,cost_exp,net_exp,total_net,gross_pf,net_pf,max_dd
+long,Control,383,37.86,0.1317,0.2547,-0.123,-47.12,1.214,0.842,53.56
+long,Stop >= 9p,132,44.7,0.329,0.115,0.214,28.25,1.615,1.356,9.41
+short,Control,340,34.12,0.0168,0.237,-0.2202,-74.88,1.026,0.732,82.68
+short,Stop >= 9p,106,37.74,0.1105,0.1156,-0.0051,-0.54,1.181,0.993,12.49

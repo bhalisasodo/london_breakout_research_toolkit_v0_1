@@ -1,0 +1,75 @@
+{
+  "symbol": "GBPUSD",
+  "strategy_id": "LB-BO-01",
+  "split": "test",
+  "total_trades": 31,
+  "win_rate_pct": 35.48,
+  "profit_factor": 0.742,
+  "average_net_r": -0.2118,
+  "total_net_r": -6.5644,
+  "max_drawdown_r": 14.1379,
+  "average_winner_r": 1.7164,
+  "average_loser_r": -1.2722,
+  "expectancy_r": -0.2118,
+  "exit_reasons": {
+    "stop_loss": 19,
+    "take_profit": 11,
+    "stop_loss_same_bar": 1
+  },
+  "long_trades": {
+    "trades": 15,
+    "net_r": -4.042,
+    "win_rate": 33.33,
+    "profit_factor": 0.6804
+  },
+  "short_trades": {
+    "trades": 16,
+    "net_r": -2.5224,
+    "win_rate": 37.5,
+    "profit_factor": 0.8029
+  },
+  "weekday_performance": {
+    "Friday": {
+      "count": 5,
+      "sum": 0.08620000000000005,
+      "mean": 0.017240000000000012
+    },
+    "Monday": {
+      "count": 9,
+      "sum": 0.42880000000000007,
+      "mean": 0.047644444444444455
+    },
+    "Thursday": {
+      "count": 5,
+      "sum": -3.4046000000000003,
+      "mean": -0.6809200000000001
+    },
+    "Tuesday": {
+      "count": 8,
+      "sum": -4.6562,
+      "mean": -0.582025
+    },
+    "Wednesday": {
+      "count": 4,
+      "sum": 0.9813999999999998,
+      "mean": 0.24534999999999996
+    }
+  },
+  "cost_sensitivity": {
+    "1.0x_cost": {
+      "total_net_r": -6.5644,
+      "avg_net_r": -0.2118,
+      "win_rate": 35.48
+    },
+    "1.5x_cost": {
+      "total_net_r": -10.8466,
+      "avg_net_r": -0.3499,
+      "win_rate": 35.48
+    },
+    "2.0x_cost": {
+      "total_net_r": -15.1288,
+      "avg_net_r": -0.488,
+      "win_rate": 35.48
+    }
+  }
+}

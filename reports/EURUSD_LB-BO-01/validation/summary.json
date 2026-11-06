@@ -1,0 +1,74 @@
+{
+  "symbol": "EURUSD",
+  "strategy_id": "LB-BO-01",
+  "split": "validation",
+  "total_trades": 13,
+  "win_rate_pct": 15.38,
+  "profit_factor": 0.2234,
+  "average_net_r": -0.9237,
+  "total_net_r": -12.0076,
+  "max_drawdown_r": 10.7735,
+  "average_winner_r": 1.7271,
+  "average_loser_r": -1.4056,
+  "expectancy_r": -0.9237,
+  "exit_reasons": {
+    "stop_loss": 11,
+    "take_profit": 2
+  },
+  "long_trades": {
+    "trades": 6,
+    "net_r": -5.0071,
+    "win_rate": 16.67,
+    "profit_factor": 0.2599
+  },
+  "short_trades": {
+    "trades": 7,
+    "net_r": -7.0005,
+    "win_rate": 14.29,
+    "profit_factor": 0.195
+  },
+  "weekday_performance": {
+    "Friday": {
+      "count": 1,
+      "sum": -1.56,
+      "mean": -1.56
+    },
+    "Monday": {
+      "count": 2,
+      "sum": -2.7475,
+      "mean": -1.37375
+    },
+    "Thursday": {
+      "count": 4,
+      "sum": -2.2596000000000003,
+      "mean": -0.5649000000000001
+    },
+    "Tuesday": {
+      "count": 5,
+      "sum": -3.7037,
+      "mean": -0.74074
+    },
+    "Wednesday": {
+      "count": 1,
+      "sum": -1.7368,
+      "mean": -1.7368
+    }
+  },
+  "cost_sensitivity": {
+    "1.0x_cost": {
+      "total_net_r": -12.0076,
+      "avg_net_r": -0.9237,
+      "win_rate": 15.38
+    },
+    "1.5x_cost": {
+      "total_net_r": -14.5114,
+      "avg_net_r": -1.1163,
+      "win_rate": 15.38
+    },
+    "2.0x_cost": {
+      "total_net_r": -17.0152,
+      "avg_net_r": -1.3089,
+      "win_rate": 15.38
+    }
+  }
+}

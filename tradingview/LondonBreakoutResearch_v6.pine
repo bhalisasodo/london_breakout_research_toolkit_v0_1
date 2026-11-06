@@ -1,0 +1,235 @@
+//@version=6
+indicator("London Breakout Research Engine [v6.1]", shorttitle="LB Research v6.1", overlay=true, max_labels_count=500, max_boxes_count=100)
+
+// =============================================================================
+// INPUTS & CONFIGURATION
+// =============================================================================
+string G_SESSION = "Session Timing (Europe/London)"
+string TZ = "Europe/London"
+string asianSessionInput = input.session("0000-0700", "Asian Range", group=G_SESSION)
+string entrySessionInput = input.session("0800-1000", "Breakout Monitoring", group=G_SESSION)
+
+string G_STRAT = "Strategy Parameters (LB-BO-01)"
+float breakoutBufferPips = input.float(0.5, "Breakout Buffer (pips)", minval=0.0, step=0.1, group=G_STRAT)
+float retestTolerancePips = input.float(2.0, "Retest Tolerance (pips)", minval=0.1, step=0.1, group=G_STRAT)
+float stopBufferPips = input.float(1.0, "Stop Loss Buffer (pips)", minval=0.1, step=0.1, group=G_STRAT)
+float minBodyFraction = input.float(0.55, "Min Breakout Body/Range Ratio", minval=0.1, maxval=1.0, step=0.05, group=G_STRAT)
+float rewardRiskRatio = input.float(2.0, "Reward-to-Risk Target", minval=1.0, step=0.5, group=G_STRAT)
+float pipSize = input.float(0.0001, "Pip Size (EURUSD/GBPUSD)", step=0.00001, group=G_STRAT)
+
+string G_FILTER = "Volatility & Range Filters"
+bool useAtrFilter = input.bool(false, "Enable ATR Range Filter", group=G_FILTER)
+int atrPeriod = input.int(14, "ATR Period", group=G_FILTER)
+float minRangePips = input.float(15.0, "Minimum Asian Range (pips)", group=G_FILTER)
+float maxRangePips = input.float(60.0, "Maximum Asian Range (pips)", group=G_FILTER)
+
+string G_VISUAL = "Display Options"
+bool showAsianBox = input.bool(true, "Show Asian Session Box", group=G_VISUAL)
+bool showLevels = input.bool(true, "Plot Asian High / Low Lines", group=G_VISUAL)
+bool showSignals = input.bool(true, "Plot Breakout & Retest Markers", group=G_VISUAL)
+bool showStopTarget = input.bool(true, "Project Stop Loss & Target Levels", group=G_VISUAL)
+
+// =============================================================================
+// TIMEFRAME CHECK
+// =============================================================================
+if not timeframe.isintraday or timeframe.multiplier != 15
+    runtime.error("This indicator is specifically calibrated for M15 charts.")
+
+// =============================================================================
+// SESSION COMPUTATION
+// =============================================================================
+inAsian = not na(time(timeframe.period, asianSessionInput, TZ))
+inEntry = not na(time(timeframe.period, entrySessionInput, TZ))
+newLondonDay = ta.change(time("D", "0000-2359", TZ)) != 0
+
+// =============================================================================
+// BREAKOUT LIFECYCLE STATE
+// Matches Python BreakoutState enum:
+//   0 = NONE
+//   1 = CONFIRMED
+//   2 = RETEST_ELIGIBLE
+//   3 = INVALIDATED
+//   4 = SESSION_EXPIRED
+// =============================================================================
+
+var float asianHigh = na
+var float asianLow = na
+var int asianStartBar = na
+var bool rangeReady = false
+var bool rangeValid = false
+var int boState = 0           // Breakout lifecycle state (0–4)
+var int breakoutDir = 0       // +1 Long, -1 Short
+var float breakoutLevel = na
+var int breakoutBarIndex = na
+var bool tradedToday = false
+var float activeEntry = na
+var float activeStop = na
+var float activeTarget = na
+var box asianBoxObj = na
+
+// Reset all state on new London trading day
+if newLondonDay
+    asianHigh := na
+    asianLow := na
+    asianStartBar := na
+    rangeReady := false
+    rangeValid := false
+    boState := 0
+    breakoutDir := 0
+    breakoutLevel := na
+    breakoutBarIndex := na
+    tradedToday := false
+    activeEntry := na
+    activeStop := na
+    activeTarget := na
+    asianBoxObj := na
+
+// Track Asian Session High/Low
+if inAsian
+    if na(asianHigh)
+        asianStartBar := bar_index
+        asianHigh := high
+        asianLow := low
+    else
+        asianHigh := math.max(asianHigh, high)
+        asianLow := math.min(asianLow, low)
+
+// Lock range once Asian session ends
+if not inAsian and not na(asianHigh) and not na(asianLow) and not rangeReady
+    rangeReady := true
+    asianRangePips = (asianHigh - asianLow) / pipSize
+    atrVal = ta.atr(atrPeriod)
+    atrPips = atrVal / pipSize
+    bool sizeOk = (asianRangePips >= minRangePips and asianRangePips <= maxRangePips)
+    bool atrOk = not useAtrFilter or (asianRangePips >= (atrPips * 0.5) and asianRangePips <= (atrPips * 2.0))
+    rangeValid := sizeOk and atrOk
+    if showAsianBox and not na(asianStartBar)
+        asianBoxObj := box.new(
+            left=asianStartBar, top=asianHigh, right=bar_index, bottom=asianLow,
+            border_color=rangeValid ? color.new(color.blue, 40) : color.new(color.gray, 60),
+            border_width=1,
+            bgcolor=rangeValid ? color.new(color.blue, 92) : color.new(color.gray, 92)
+        )
+
+if not na(asianBoxObj) and inEntry
+    box.set_right(asianBoxObj, bar_index)
+
+// =============================================================================
+// SESSION EXPIRY: set to 4 when entry window closes
+// =============================================================================
+if not inEntry and rangeReady and boState != 3 and not tradedToday
+    if boState != 4
+        boState := 4
+
+// =============================================================================
+// DERIVED VALUES
+// =============================================================================
+candleRange = high - low
+candleBody = math.abs(close - open)
+bodyRatio = candleRange > 0 ? candleBody / candleRange : 0.0
+
+buffer = breakoutBufferPips * pipSize
+tolerance = retestTolerancePips * pipSize
+stopBuf = stopBufferPips * pipSize
+
+// =============================================================================
+// INVALIDATION CONDITION (Equivalent to Python _is_invalidated, AUD-04)
+// Long invalidated when: close < asianHigh  OR  close < asianLow - buffer
+// Short invalidated when: close > asianLow   OR  close > asianHigh + buffer
+// =============================================================================
+longInvalidated = barstate.isconfirmed and (boState == 2) and (breakoutDir == 1) and
+     ((close < breakoutLevel) or (close < asianLow - buffer))
+shortInvalidated = barstate.isconfirmed and (boState == 2) and (breakoutDir == -1) and
+     ((close > breakoutLevel) or (close > asianHigh + buffer))
+
+// From INVALIDATED state, allow a NEW breakout to reform
+longInvalidatedReset = barstate.isconfirmed and (boState == 3) and
+     (close > asianHigh + buffer) and (bodyRatio >= minBodyFraction) and rangeValid and inEntry
+shortInvalidatedReset = barstate.isconfirmed and (boState == 3) and
+     (close < asianLow - buffer) and (bodyRatio >= minBodyFraction) and rangeValid and inEntry
+
+// =============================================================================
+// STATE TRANSITIONS (evaluated on confirmed bars inside entry window)
+// =============================================================================
+
+// NONE -> CONFIRMED
+validLongBreakout = barstate.isconfirmed and rangeReady and rangeValid and inEntry and
+     (boState == 0) and (close > asianHigh + buffer) and (bodyRatio >= minBodyFraction)
+validShortBreakout = barstate.isconfirmed and rangeReady and rangeValid and inEntry and
+     (boState == 0) and (close < asianLow - buffer) and (bodyRatio >= minBodyFraction)
+
+if validLongBreakout
+    boState := 1
+    breakoutDir := 1
+    breakoutLevel := asianHigh
+    breakoutBarIndex := bar_index
+
+if validShortBreakout
+    boState := 1
+    breakoutDir := -1
+    breakoutLevel := asianLow
+    breakoutBarIndex := bar_index
+
+// CONFIRMED -> RETEST_ELIGIBLE (next bar)
+if boState == 1 and bar_index > breakoutBarIndex
+    boState := 2
+
+// RETEST_ELIGIBLE -> INVALIDATED
+if longInvalidated or shortInvalidated
+    boState := 3
+
+// INVALIDATED -> CONFIRMED (new attempt)
+if longInvalidatedReset or shortInvalidatedReset
+    boState := 1
+    breakoutDir := longInvalidatedReset ? 1 : -1
+    breakoutLevel := longInvalidatedReset ? asianHigh : asianLow
+    breakoutBarIndex := bar_index
+
+// RETEST_ELIGIBLE -> Trade signal (RETEST_ELIGIBLE, bar_index > breakoutBarIndex)
+validLongRetest = barstate.isconfirmed and (boState == 2) and (bar_index > breakoutBarIndex) and
+     (breakoutDir == 1) and inEntry and not tradedToday and
+     (low <= breakoutLevel + tolerance) and (close > breakoutLevel)
+validShortRetest = barstate.isconfirmed and (boState == 2) and (bar_index > breakoutBarIndex) and
+     (breakoutDir == -1) and inEntry and not tradedToday and
+     (high >= breakoutLevel - tolerance) and (close < breakoutLevel)
+
+if validLongRetest
+    tradedToday := true
+    activeEntry := close
+    activeStop := low - stopBuf
+    riskPrice = activeEntry - activeStop
+    activeTarget := activeEntry + (riskPrice * rewardRiskRatio)
+
+if validShortRetest
+    tradedToday := true
+    activeEntry := close
+    activeStop := high + stopBuf
+    riskPrice = activeStop - activeEntry
+    activeTarget := activeEntry - (riskPrice * rewardRiskRatio)
+
+// Failed breakout warning (INVALIDATED state)
+failedBreakout = (boState == 3) and barstate.isconfirmed and inEntry and not tradedToday
+
+// =============================================================================
+// VISUAL PLOTS
+// =============================================================================
+plot(showLevels and rangeReady ? asianHigh : na, "Asian High", color=color.new(color.lime, 0), linewidth=2, style=plot.style_linebr)
+plot(showLevels and rangeReady ? asianLow : na, "Asian Low", color=color.new(color.red, 0), linewidth=2, style=plot.style_linebr)
+
+plotshape(showSignals and validLongBreakout, title="Bullish Breakout", style=shape.triangleup, location=location.belowbar, color=color.lime, size=size.small, text="BO")
+plotshape(showSignals and validShortBreakout, title="Bearish Breakout", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small, text="BO")
+plotshape(showSignals and validLongRetest, title="Bullish Retest Entry", style=shape.labelup, location=location.belowbar, color=color.green, textcolor=color.white, size=size.normal, text="ENTRY LONG")
+plotshape(showSignals and validShortRetest, title="Bearish Retest Entry", style=shape.labeldown, location=location.abovebar, color=color.maroon, textcolor=color.white, size=size.normal, text="ENTRY SHORT")
+plotshape(showSignals and failedBreakout, title="Failed Breakout / Invalidated", style=shape.xcross, location=location.abovebar, color=color.orange, size=size.small, text="FAIL")
+
+plot(showStopTarget and tradedToday ? activeStop : na, "Stop Loss", color=color.red, style=plot.style_circles, linewidth=1)
+plot(showStopTarget and tradedToday ? activeTarget : na, "Take Profit Target", color=color.green, style=plot.style_circles, linewidth=1)
+
+// =============================================================================
+// ALERTS
+// =============================================================================
+alertcondition(validLongBreakout, title="Bullish Breakout", message="[LB-BO-01] Bullish breakout confirmed on {{ticker}} {{interval}}. Monitoring for retest.")
+alertcondition(validShortBreakout, title="Bearish Breakout", message="[LB-BO-01] Bearish breakout confirmed on {{ticker}} {{interval}}. Monitoring for retest.")
+alertcondition(validLongRetest, title="Bullish Retest Entry", message="[LB-BO-01] Bullish retest entry signal on {{ticker}} {{interval}}. Confirm risk parameters manually.")
+alertcondition(validShortRetest, title="Bearish Retest Entry", message="[LB-BO-01] Bearish retest entry signal on {{ticker}} {{interval}}. Confirm risk parameters manually.")
+alertcondition(failedBreakout, title="Breakout Invalidated", message="[LB-BO-01] Breakout invalidated on {{ticker}} {{interval}}.")

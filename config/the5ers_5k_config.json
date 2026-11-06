@@ -1,0 +1,38 @@
+{
+  "profile_name": "The5ers $5K Funded Account Research Profile",
+  "account": {
+    "currency": "USD",
+    "starting_balance": 5000.0,
+    "risk_per_trade_pct": 0.25,
+    "daily_loss_limit_pct": 0.50,
+    "max_drawdown_limit_pct": 5.0,
+    "internal_review_drawdown_pct": 3.0,
+    "reward_to_risk": 2.0
+  },
+  "execution": {
+    "symbols": ["EURUSD", "GBPUSD"],
+    "pip_size": 0.0001,
+    "lot_size_units": 100000,
+    "min_lot": 0.01,
+    "lot_step": 0.01,
+    "commission_round_turn_per_lot": 6.0,
+    "assumed_spread_pips": {
+      "EURUSD": 0.8,
+      "GBPUSD": 1.2
+    },
+    "assumed_slippage_pips": 0.2
+  },
+  "sessions": {
+    "timezone": "Europe/London",
+    "asian_start": "00:00",
+    "asian_end": "07:00",
+    "entry_start": "08:00",
+    "entry_end": "10:00",
+    "force_flat_time": "16:00"
+  },
+  "rules": {
+    "max_daily_trades": 1,
+    "allow_correlated_trades": false,
+    "close_on_friday_time": "19:00"
+  }
+}

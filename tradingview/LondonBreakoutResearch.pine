@@ -1,0 +1,83 @@
+//@version=6
+indicator("London Breakout Research v0.1", overlay=true, max_labels_count=300)
+
+// Apply to M15 charts. Use Europe/London session timezone.
+string TZ = "Europe/London"
+asianSession = input.session("0000-0700", "Asian range (London time)")
+entrySession = input.session("0800-1000", "Breakout monitoring (London time)")
+breakoutBufferPips = input.float(0.5, "Breakout buffer (pips)", minval=0.0, step=0.1)
+retestTolerancePips = input.float(2.0, "Retest tolerance (pips)", minval=0.1, step=0.1)
+minBodyFraction = input.float(0.55, "Minimum breakout body/range", minval=0.1, maxval=1.0, step=0.05)
+pipSize = input.float(0.0001, "Pip size (EUR/USD and GBP/USD)", step=0.00001)
+showRange = input.bool(true, "Show Asian range")
+showSignals = input.bool(true, "Show signals")
+
+if not timeframe.isintraday or timeframe.multiplier != 15
+    runtime.error("This research indicator is designed for M15 charts.")
+
+inAsian = not na(time(timeframe.period, asianSession, TZ))
+inEntry = not na(time(timeframe.period, entrySession, TZ))
+newLondonDay = ta.change(time("D", "0000-2359", TZ)) != 0
+
+var float asianHigh = na
+var float asianLow = na
+var bool rangeReady = false
+var bool breakoutSeen = false
+var int breakoutDir = 0
+var bool tradedToday = false
+var float breakoutLevel = na
+var int breakoutBarIndex = na
+
+if newLondonDay
+    asianHigh := na
+    asianLow := na
+    rangeReady := false
+    breakoutSeen := false
+    breakoutDir := 0
+    tradedToday := false
+    breakoutLevel := na
+    breakoutBarIndex := na
+
+if inAsian
+    asianHigh := na(asianHigh) ? high : math.max(asianHigh, high)
+    asianLow := na(asianLow) ? low : math.min(asianLow, low)
+
+if not inAsian and not na(asianHigh) and not na(asianLow)
+    rangeReady := true
+
+bodyFraction = (high - low) > 0 ? math.abs(close - open) / (high - low) : 0.0
+buffer = breakoutBufferPips * pipSize
+tol = retestTolerancePips * pipSize
+
+validLongBreak = barstate.isconfirmed and rangeReady and inEntry and not breakoutSeen and close > asianHigh + buffer and bodyFraction >= minBodyFraction
+validShortBreak = barstate.isconfirmed and rangeReady and inEntry and not breakoutSeen and close < asianLow - buffer and bodyFraction >= minBodyFraction
+
+if validLongBreak
+    breakoutSeen := true
+    breakoutDir := 1
+    breakoutLevel := asianHigh
+    breakoutBarIndex := bar_index
+if validShortBreak
+    breakoutSeen := true
+    breakoutDir := -1
+    breakoutLevel := asianLow
+    breakoutBarIndex := bar_index
+
+longRetest = barstate.isconfirmed and breakoutSeen and bar_index > breakoutBarIndex and breakoutDir == 1 and inEntry and not tradedToday and low <= breakoutLevel + tol and close > breakoutLevel
+shortRetest = barstate.isconfirmed and breakoutSeen and bar_index > breakoutBarIndex and breakoutDir == -1 and inEntry and not tradedToday and high >= breakoutLevel - tol and close < breakoutLevel
+
+if longRetest or shortRetest
+    tradedToday := true
+
+plot(showRange and rangeReady ? asianHigh : na, "Asian High", color=color.new(color.lime, 0), linewidth=2, style=plot.style_linebr)
+plot(showRange and rangeReady ? asianLow : na, "Asian Low", color=color.new(color.red, 0), linewidth=2, style=plot.style_linebr)
+
+plotshape(showSignals and validLongBreak, title="Bullish breakout", style=shape.circle, location=location.belowbar, color=color.lime, size=size.tiny, text="BO")
+plotshape(showSignals and validShortBreak, title="Bearish breakout", style=shape.circle, location=location.abovebar, color=color.red, size=size.tiny, text="BO")
+plotshape(showSignals and longRetest, title="Long retest signal", style=shape.labelup, location=location.belowbar, color=color.green, textcolor=color.white, text="LONG")
+plotshape(showSignals and shortRetest, title="Short retest signal", style=shape.labeldown, location=location.abovebar, color=color.maroon, textcolor=color.white, text="SHORT")
+
+alertcondition(validLongBreak, "London bullish breakout", "Bullish London breakout on {{ticker}} {{interval}}. Check retest before entry.")
+alertcondition(validShortBreak, "London bearish breakout", "Bearish London breakout on {{ticker}} {{interval}}. Check retest before entry.")
+alertcondition(longRetest, "London long retest", "Potential LONG retest on {{ticker}} {{interval}}. Confirm risk, spread and news manually.")
+alertcondition(shortRetest, "London short retest", "Potential SHORT retest on {{ticker}} {{interval}}. Confirm risk, spread and news manually.")

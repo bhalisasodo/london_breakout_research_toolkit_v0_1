@@ -1,0 +1,4 @@
+drag_tier,trades,trades_pct,avg_stop_pips,avg_drag_pct,win_rate_pct,profit_factor,net_expectancy_r,total_net_r,avg_gross_r,avg_cost_r
+High Drag (>15%),503,69.6,5.59,30.51,33.4,1.003,-0.3031,-152.46,0.002,0.3051
+Moderate Drag (8-15%),191,26.4,12.11,11.93,41.36,1.3984,0.1091,20.84,0.2284,0.1193
+Low Drag (<8%),29,4.0,23.01,6.54,48.28,1.8365,0.3318,9.62,0.3971,0.0654

@@ -1,0 +1,4 @@
+vol_regime,trades,win_rate_pct,profit_factor,net_expectancy_r,total_net_r,max_drawdown_r
+Low Volatility,141,38.3,1.2215,-0.1195,-16.84,22.8
+Moderate Volatility,156,35.9,1.1141,-0.1515,-23.64,35.93
+High Volatility,145,40.0,1.3309,-0.0359,-5.21,15.82

@@ -1,0 +1,7 @@
+experiment_id,date_tested,hypothesis_id,symbol,strategy,split,treatment_desc,control_trades,treatment_trades,control_net_exp_r,treatment_net_exp_r,delta_exp_r,treatment_pf,p_value,dd_reduction_pct,gate_verdict
+EXP-05,2026-11-06,HYP-E1,POOLED,POOLED,train,Stop Loss >= 9.0 pips (Drag <= 15%),442,153,-0.1034,0.0661,0.1695,1.3,0.10537,64.33,INCONCLUSIVE_SUB_THRESHOLD
+EXP-01A,2026-11-06,HYP-A1,POOLED,LB-BO-01,train,Asian Range Normal (15-40/50 pips),145,121,-0.2877,-0.2495,0.0382,1.1273,0.41591,24.99,FAIL_REJECTED
+EXP-01B,2026-11-06,HYP-A2,POOLED,LB-BO-01,train,Asian / ATR Ratio (0.20-0.45),145,104,-0.2877,-0.2495,0.0382,1.1515,0.42009,38.21,FAIL_REJECTED
+EXP-02,2026-11-06,HYP-B1,POOLED,LB-BO-01,train,H1 50-EMA Trend Aligned,145,104,-0.2877,-0.1937,0.094,1.2312,0.31083,37.11,INCONCLUSIVE_SUB_THRESHOLD
+EXP-03,2026-11-06,HYP-C2,POOLED,LB-BO-01,train,Quick Retest <= 2 bars (30 min),145,119,-0.2877,-0.2276,0.0601,1.1573,0.37066,18.42,FAIL_REJECTED
+EXP-04,2026-11-06,HYP-D1,POOLED,POOLED,train,High Daily ATR Volatility (>81.7 pips),442,145,-0.1034,-0.0359,0.0675,1.3309,0.28541,56.0,FAIL_REJECTED
